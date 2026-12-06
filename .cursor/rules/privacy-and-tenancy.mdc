@@ -1,0 +1,20 @@
+---
+description: 커플 단위 데이터 격리와 사진·위치정보 보호
+alwaysApply: true
+---
+
+# 커플 격리와 개인정보
+
+사진은 DB BLOB이 아니라 파일로 저장한다. DB에는 상대 경로와 메타데이터만 둔다.
+
+모든 조회와 변경은 인증된 사용자의 `coupleId` 범위를 조건에 포함한다. 다른 커플의 식별자가 들어오면 존재 여부를 드러내지 않고 404로 응답한다.
+
+로그, Git, 클라이언트 오류 보고에 비밀번호, 세션, 푸시 키, 원본 파일 경로, GPS 좌표를 남기지 않는다. 외부로 나가는 파생 이미지에는 GPS를 넣지 않는다.
+
+```java
+// 잘못된 예
+photoRepository.findById(id);
+
+// 올바른 예
+photoRepository.findByIdAndCoupleId(id, currentCoupleId);
+```
