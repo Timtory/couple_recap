@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import type { Anniversary, Couple, Me, Upcoming } from "./types";
+import type { Anniversary, Couple, Home, Me, Upcoming } from "./types";
 
 const origin = process.env.API_ORIGIN ?? "http://127.0.0.1:8080";
 
@@ -37,4 +37,8 @@ export function fetchUpcoming() {
 
 export function fetchAnniversaries() {
   return serverGet<Anniversary[]>("/api/v1/anniversaries");
+}
+
+export function fetchHome() {
+  return serverGet<Home>("/api/v1/home");
 }

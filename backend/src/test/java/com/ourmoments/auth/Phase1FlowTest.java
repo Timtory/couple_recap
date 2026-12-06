@@ -38,6 +38,8 @@ class Phase1FlowTest {
         registry.add("spring.datasource.url", SharedPostgres::jdbcUrl);
         registry.add("spring.datasource.username", () -> "postgres");
         registry.add("spring.datasource.password", () -> "postgres");
+        registry.add("app.photo-worker-enabled", () -> "false");
+        registry.add("app.data-root", () -> "C:/epg/ourmoments-files-test");
     }
 
     @Autowired
@@ -48,7 +50,13 @@ class Phase1FlowTest {
 
     @BeforeEach
     void clean() {
-        jdbc.execute("TRUNCATE TABLE spring_session_attributes, spring_session, anniversaries, couple_invitations, couple_members, couples, users");
+        jdbc.execute("""
+                TRUNCATE TABLE
+                    daily_memory_picks, monthly_highlights, memory_tags, memory_likes, photo_likes,
+                    memory_photos, tags, memories, photo_processing_jobs, photo_metadata, photos,
+                    spring_session_attributes, spring_session, anniversaries, couple_invitations,
+                    couple_members, couples, users
+                """);
     }
 
     @Test

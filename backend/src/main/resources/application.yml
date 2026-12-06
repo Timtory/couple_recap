@@ -1,5 +1,8 @@
 server:
   port: 8080
+  tomcat:
+    max-http-form-post-size: 42MB
+    max-swallow-size: 42MB
   servlet:
     session:
       timeout: 30d
@@ -38,8 +41,8 @@ spring:
       write-dates-as-timestamps: false
   servlet:
     multipart:
-      max-file-size: 5MB
-      max-request-size: 6MB
+      max-file-size: 40MB
+      max-request-size: 42MB
 
 management:
   endpoints:
@@ -59,3 +62,4 @@ app:
   data-root: ${DATA_ROOT:./data}
   invitation-ttl: ${INVITATION_TTL:168h}
   cookie-secure: ${COOKIE_SECURE:false}
+  photo-worker-enabled: ${PHOTO_WORKER_ENABLED:true}

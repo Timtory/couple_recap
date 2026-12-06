@@ -123,7 +123,8 @@ OpenAPI 문서는 구현 시 백엔드에서 생성한다. 이 표가 그 계약
 | GET | `/photos` | 커서 목록 |
 | GET | `/photos/{id}` | 상세, 메타데이터, 좋아요 수, 내가 눌렀는지 |
 | PATCH | `/photos/{id}` | 설명, 촬영일, 위치. 위치를 지우면 `placeId`를 비운다 |
-| DELETE | `/photos/{id}` | soft delete |
+| DELETE | `/photos/{id}` | 30일 숨김 |
+| POST | `/photos/{id}/restore` | 숨김 30일 안에 복구 |
 | GET | `/photos/{id}/files/{variant}` | `thumbnail`, `preview`, `original` |
 | POST | `/photos/{id}/likes` | 좋아요 |
 | DELETE | `/photos/{id}/likes` | 좋아요 취소 |

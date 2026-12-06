@@ -211,7 +211,7 @@ erDiagram
 | deleted_at | timestamptz null | |
 | deleted_by | uuid null | |
 
-unique `(couple_id, content_hash)`. 삭제된 사진과 같은 파일을 다시 올릴 수 있는지는 ADR-026. 초안은 삭제 행이 hash를 계속 차지한다. 완전 삭제 후 재업로드를 허용하려면 unique를 부분 인덱스로 바꾼다.
+unique `(couple_id, content_hash)`. 숨김 30일 동안은 해시가 남고, 파기 후 행을 지우면 같은 파일을 다시 올릴 수 있다.
 
 ### photo_metadata
 
@@ -267,7 +267,7 @@ unique `(couple_id, content_hash)`. 삭제된 사진과 같은 파일을 다시 
 | photo_id | uuid FK | |
 | position | int | |
 
-**제안**: unique `photo_id`. 사진 한 장은 추억 하나에만 속한다. PK는 `(memory_id, photo_id)`.
+unique `photo_id`. 사진 한 장은 추억 하나에만 속한다. PK는 `(memory_id, photo_id)`.
 
 ### memory_places
 
@@ -480,7 +480,7 @@ id, category, body, enabled. category는 `WEEKEND`, `ANNIVERSARY_WEEK`, `ANNIVER
 | 함께 좋아요 | 생성 시점의 활성 구성원 모두가 좋아요한 사진 |
 | 작년 비교 | 전년도 같은 지표. 데이터가 없으면 비교 슬라이드를 만들지 않음 |
 
-촬영일이 없는 사진은 사진 수에 들어가지 않는다. 이 해석은 ADR-027 확인 대상이다.
+촬영일이 없는 사진은 업로드일이 속한 기간의 사진 수에 들어간다. 데이트 일수에는 들어가지 않는다. ADR-027.
 
 하이라이트의 "주요 추억" 제안: 그 달 추억을 연결된 사진 수, 좋아요, 날짜 순으로 최대 3개.
 

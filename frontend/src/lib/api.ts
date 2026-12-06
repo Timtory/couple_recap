@@ -44,6 +44,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     const error = new Error(data?.message ?? "요청에 실패했습니다.") as ApiError;
     error.code = data?.code;
     error.fields = data?.fields ?? [];
+    error.photoId = data?.photoId;
     throw error;
   }
   return data as T;
