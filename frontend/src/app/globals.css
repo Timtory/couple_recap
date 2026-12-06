@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #fbf6f0;
+  --card: #fffcf8;
+  --text: #3a2e2a;
+  --accent: #c96b84;
+  --muted: #8c746c;
+  --line: #eadfd6;
+}
+
+.dark {
+  --bg: #1c1614;
+  --card: #2a221f;
+  --text: #f6ede8;
+  --accent: #e7a0b2;
+  --muted: #cdb8b0;
+  --line: #3a2e2a;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+}
+
+button,
+a,
+input,
+select {
+  min-height: 44px;
+}
+
+input,
+select {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 0 14px;
+  color: inherit;
+}

@@ -2,7 +2,7 @@
 
 커플이 사진과 데이트 기록을 남기고, 월별 하이라이트·분기 리캡·연말결산으로 함께한 시간을 돌아보는 비공개 서비스의 설계 저장소다.
 
-현재 상태: **설계 초안**. 애플리케이션 코드, Docker Compose 파일, 데이터베이스 마이그레이션은 아직 없다. 구현은 이 문서를 검토하고 승인한 뒤에 시작한다.
+현재 상태: **Phase 1 구현**. 로그인, 초대 가입, 커플 연결, D-Day, 기념일 화면이 있다. 사진, 지도, 푸시, 리캡은 아직 없다.
 
 가칭은 Our Moments다. 운영 목표는 Synology NAS DS224+에서 5년 이상, 가능하면 10년 이상 유지하는 것이다. 초기 사용자는 커플 2명이다.
 
@@ -34,10 +34,30 @@
 
 ## 초안이 권하는 형태
 
-한 대의 NAS 위에서 Next.js UI, Spring Boot 모듈러 모놀리스, PostgreSQL을 같은 출처(reverse proxy)로 제공한다. 사진 원본은 볼륨에 두고, 화면용 이미지는 GPS를 제거한 파생 파일로 만든다. 일정은 데이터베이스 잠금이 있는 Spring Scheduler가 담당한다. 지도 제공자, 외부 접속 방식, 인증 방식, D-Day 계산법은 아직 고르지 않았다.
+한 대의 NAS 위에서 Next.js UI, Spring Boot 모듈러 모놀리스, PostgreSQL을 같은 출처(reverse proxy)로 제공한다. 사진 원본은 볼륨에 두고, 화면용 이미지는 GPS를 제거한 파생 파일로 만든다. 일정은 데이터베이스 잠금이 있는 Spring Scheduler가 담당한다. 인증은 세션 쿠키이고, D-Day는 사귄 당일을 1일로 센다. 지도 제공자와 외부 접속 방식은 아직 고르지 않았다.
+
+## 로컬 실행
+
+개발 PC에 Docker가 없으면 백엔드는 `dev` 프로필에서 PostgreSQL을 직접 띄웁니다. Docker가 있으면 `docker compose -f docker-compose.dev.yml up -d` 뒤 `dev` 프로필 없이 실행할 수 있습니다.
+
+Gradle은 Java 17 이상으로 실행하고, 컴파일은 Java 21 툴체인을 받습니다. Windows 사용자 폴더에 한글이 있으면 Gradle 워커가 실패하므로 `GRADLE_USER_HOME`을 ASCII 경로로 둡니다. `dev` 프로필의 PostgreSQL 데이터는 `C:\epg`에 둡니다. 사용자 폴더 경로로는 initdb가 UTF-8 초기화에 실패합니다.
+
+```text
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-17.0.2"
+$env:GRADLE_USER_HOME = "C:\gradle-home"
+cd backend
+.\gradlew.bat bootRun --args="--spring.profiles.active=dev"
+
+cd frontend
+pnpm dev
+```
+
+브라우저 주소는 `http://localhost:3000` 입니다. API는 같은 주소의 `/api`로 전달됩니다.
+
+첫 계정은 초대 없이 만들고, 커플을 만든 뒤 설정에서 초대 코드를 발급합니다. 두 번째 사람은 `/join`에서 그 코드로 가입합니다.
 
 ## 다음 단계
 
 1. 로그인 아이디, 세션 쿠키, 초대 전용 가입, 본인 닉네임, 사귄 당일 1일, 평년 주년 2월 28일, 한 사람당 커플 하나는 확정되었다.
 2. 남은 질문은 [docs/DECISIONS.md](docs/DECISIONS.md)에 있다.
-3. Phase 1 구현은 그 구현을 요청한 뒤에 시작한다.
+3. Phase 2는 사진과 추억 기록이다.
