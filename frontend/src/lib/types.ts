@@ -20,6 +20,8 @@ export type Couple = {
   daysTogether: number | null;
   daysUntilStart: number | null;
   timezone: string;
+  placeGroupRadiusMeters: number | null;
+  home: { latitude: number; longitude: number; label: string | null } | null;
   hasProfileImage: boolean;
   members: Member[];
 };
@@ -65,6 +67,7 @@ export type PhotoDetail = PhotoCard & {
   latitude: number | null;
   longitude: number | null;
   gpsSource: string;
+  placeId: string | null;
   cameraMake: string | null;
   cameraModel: string | null;
   width: number | null;
@@ -115,6 +118,7 @@ export type MemoryDetail = MemoryCard & {
   body: string | null;
   photoIds: string[];
   tags: string[];
+  places?: { id: string; name: string }[];
 };
 
 export type ApiError = Error & {

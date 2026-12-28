@@ -6,6 +6,8 @@ import com.ourmoments.auth.UserAccount;
 import com.ourmoments.auth.UserAccountRepository;
 import com.ourmoments.common.error.ApiException;
 import com.ourmoments.common.security.CurrentUser;
+import com.ourmoments.place.Geo;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -65,6 +67,31 @@ public class CoupleService {
             couple.setRelationshipStartedOn(
                     Boolean.TRUE.equals(request.clearRelationshipStartedOn()) ? null : request.relationshipStartedOn());
         }
+        if (Boolean.TRUE.equals(request.clearPlaceGroupRadius())) {
+            couple.setPlaceGroupRadiusM(null);
+        } else if (request.placeGroupRadiusMeters() != null) {
+            int radius = request.placeGroupRadiusMeters();
+            if (radius < 10 || radius > 5000) {
+                throw ApiException.validation("placeGroupRadiusMeters", "반경은 10m 이상 5000m 이하여야 합니다.");
+            }
+            couple.setPlaceGroupRadiusM(radius);
+        }
+        if (Boolean.TRUE.equals(request.clearHome())) {
+            couple.setHomeLatitude(null);
+            couple.setHomeLongitude(null);
+            couple.setHomeLabel(null);
+        } else if (request.homeLatitude() != null || request.homeLongitude() != null) {
+            if (!Geo.valid(request.homeLatitude(), request.homeLongitude())) {
+                throw ApiException.validation("homeLatitude", "기준 위치의 위도와 경도를 함께 입력해 주세요.");
+            }
+            couple.setHomeLatitude(Geo.coordinate(request.homeLatitude()));
+            couple.setHomeLongitude(Geo.coordinate(request.homeLongitude()));
+            if (request.homeLabel() != null) {
+                couple.setHomeLabel(label(request.homeLabel()));
+            }
+        } else if (request.homeLabel() != null) {
+            couple.setHomeLabel(label(request.homeLabel()));
+        }
         return toResponse(couple);
     }
 
@@ -113,8 +140,8 @@ public class CoupleService {
                 AnniversaryCalculator.daysTogether(couple.getRelationshipStartedOn(), today),
                 AnniversaryCalculator.daysUntilStart(couple.getRelationshipStartedOn(), today),
                 couple.getTimezone(),
-                null,
-                null,
+                couple.getPlaceGroupRadiusM(),
+                home(couple),
                 couple.getProfileImagePath() != null,
                 memberResponses);
     }
@@ -122,7 +149,16 @@ public class CoupleService {
     public record CreateCoupleRequest(String displayName, LocalDate relationshipStartedOn, String nickname) {
     }
 
-    public record UpdateCoupleRequest(String displayName, LocalDate relationshipStartedOn, Boolean clearRelationshipStartedOn) {
+    public record UpdateCoupleRequest(
+            String displayName,
+            LocalDate relationshipStartedOn,
+            Boolean clearRelationshipStartedOn,
+            Integer placeGroupRadiusMeters,
+            Boolean clearPlaceGroupRadius,
+            BigDecimal homeLatitude,
+            BigDecimal homeLongitude,
+            String homeLabel,
+            Boolean clearHome) {
     }
 
     public record MemberResponse(UUID userId, String nickname, String displayName) {
@@ -136,8 +172,29 @@ public class CoupleService {
             Integer daysUntilStart,
             String timezone,
             Integer placeGroupRadiusMeters,
-            Object home,
+            Home home,
             boolean hasProfileImage,
             List<MemberResponse> members) {
+    }
+
+    public record Home(BigDecimal latitude, BigDecimal longitude, String label) {
+    }
+
+    private static Home home(Couple couple) {
+        if (couple.getHomeLatitude() == null || couple.getHomeLongitude() == null) {
+            return null;
+        }
+        return new Home(couple.getHomeLatitude(), couple.getHomeLongitude(), couple.getHomeLabel());
+    }
+
+    private static String label(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String trimmed = value.trim();
+        if (trimmed.length() > 80) {
+            throw ApiException.validation("homeLabel", "기준 위치 이름은 80자 이하여야 합니다.");
+        }
+        return trimmed;
     }
 }

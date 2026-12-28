@@ -156,7 +156,7 @@ erDiagram
 | profile_image_path | text null | 데이터 루트 기준 상대 경로 |
 | relationship_started_on | date null | 없으면 D-Day 숨김 |
 | timezone | varchar(64) | 기본 `Asia/Seoul` |
-| place_group_radius_m | int null | 미정이면 자동 그룹화를 하지 않는다. ADR-030 |
+| place_group_radius_m | int null | 기본 100. null이면 자동 그룹화를 하지 않는다. ADR-030 |
 | home_latitude | numeric(10,7) null | 가장 먼 장소의 기준 |
 | home_longitude | numeric(10,7) null | |
 | home_label | varchar(80) null | |
@@ -299,7 +299,7 @@ PK `(photo_id, user_id)`, `(memory_id, user_id)`. `created_at`만 추가한다.
 | id | uuid PK | |
 | couple_id | uuid FK | |
 | name | varchar(120) | 장소명 또는 주소 요약 |
-| country_code | char(2) null | |
+| country_code | varchar(2) null | |
 | country_name | varchar(80) null | |
 | admin1 | varchar(80) null | 시·도 |
 | admin2 | varchar(80) null | 시·군·구 |

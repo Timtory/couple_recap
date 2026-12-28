@@ -52,6 +52,8 @@ public class Photo {
     @Column(length = 500)
     private String caption;
 
+    private UUID placeId;
+
     @Column(nullable = false, length = 20)
     private String status;
 
@@ -178,6 +180,14 @@ public class Photo {
 
     public void setCaption(String caption) {
         this.caption = caption;
+    }
+
+    public UUID getPlaceId() {
+        return placeId;
+    }
+
+    public void setPlaceId(UUID placeId) {
+        this.placeId = placeId;
     }
 
     public String getStatus() {

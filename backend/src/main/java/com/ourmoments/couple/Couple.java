@@ -6,6 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -28,6 +29,18 @@ public class Couple {
     @Column(nullable = false, length = 64)
     private String timezone;
 
+    @Column(name = "place_group_radius_m")
+    private Integer placeGroupRadiusM;
+
+    @Column(precision = 10, scale = 7)
+    private BigDecimal homeLatitude;
+
+    @Column(precision = 10, scale = 7)
+    private BigDecimal homeLongitude;
+
+    @Column(length = 80)
+    private String homeLabel;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -42,6 +55,7 @@ public class Couple {
         couple.displayName = displayName;
         couple.relationshipStartedOn = relationshipStartedOn;
         couple.timezone = "Asia/Seoul";
+        couple.placeGroupRadiusM = 100;
         return couple;
     }
 
@@ -90,5 +104,37 @@ public class Couple {
 
     public String getTimezone() {
         return timezone;
+    }
+
+    public Integer getPlaceGroupRadiusM() {
+        return placeGroupRadiusM;
+    }
+
+    public void setPlaceGroupRadiusM(Integer placeGroupRadiusM) {
+        this.placeGroupRadiusM = placeGroupRadiusM;
+    }
+
+    public BigDecimal getHomeLatitude() {
+        return homeLatitude;
+    }
+
+    public void setHomeLatitude(BigDecimal homeLatitude) {
+        this.homeLatitude = homeLatitude;
+    }
+
+    public BigDecimal getHomeLongitude() {
+        return homeLongitude;
+    }
+
+    public void setHomeLongitude(BigDecimal homeLongitude) {
+        this.homeLongitude = homeLongitude;
+    }
+
+    public String getHomeLabel() {
+        return homeLabel;
+    }
+
+    public void setHomeLabel(String homeLabel) {
+        this.homeLabel = homeLabel;
     }
 }

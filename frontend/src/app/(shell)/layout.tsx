@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { BottomNav } from "@/components/BottomNav";
 import { fetchMe } from "@/lib/server-api";
+import { ShellChrome } from "./shell-chrome";
 
 export default async function ShellLayout({ children }: { children: ReactNode }) {
   const me = await fetchMe();
@@ -11,10 +11,5 @@ export default async function ShellLayout({ children }: { children: ReactNode })
   if (!me.coupleId) {
     redirect("/onboarding");
   }
-  return (
-    <div className="mx-auto min-h-dvh max-w-lg pb-24">
-      {children}
-      <BottomNav />
-    </div>
-  );
+  return <ShellChrome>{children}</ShellChrome>;
 }

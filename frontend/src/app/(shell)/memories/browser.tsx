@@ -20,6 +20,7 @@ export function MemoryBrowser() {
   const [memories, setMemories] = useState<MemoryCard[]>([]);
   const [memoryCursor, setMemoryCursor] = useState<string | null>(null);
   const [photos, setPhotos] = useState<PhotoCard[]>([]);
+  const [places, setPlaces] = useState<{ id: string; name: string }[]>([]);
   const [photoCursor, setPhotoCursor] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
@@ -79,11 +80,12 @@ export function MemoryBrowser() {
   async function search(event: FormEvent) {
     event.preventDefault();
     setSearching(true);
-    const result = await api<{ memories: MemoryCard[]; photos: PhotoCard[] }>(
+    const result = await api<{ memories: MemoryCard[]; photos: PhotoCard[]; places?: { id: string; name: string }[] }>(
       `/api/v1/search?q=${encodeURIComponent(query)}`,
     );
     setMemories(result.memories);
     setPhotos(result.photos);
+    setPlaces(result.places ?? []);
     setMemoryCursor(null);
     setPhotoCursor(null);
     setView("timeline");
@@ -164,6 +166,14 @@ export function MemoryBrowser() {
       ) : null}
       {view === "timeline" ? (
         <ul className="space-y-3">
+          {places.map((place) => (
+            <li key={place.id}>
+              <Link href={`/map/places/${place.id}`} className="block rounded-[20px] bg-[var(--card)] p-4">
+                <p className="text-sm text-[var(--muted)]">장소</p>
+                <h2 className="mt-1 text-lg font-semibold">{place.name}</h2>
+              </Link>
+            </li>
+          ))}
           {memories.map((memory) => (
             <li key={memory.id}>
               <Link href={`/memories/${memory.id}`} className="block rounded-[20px] bg-[var(--card)] p-4">

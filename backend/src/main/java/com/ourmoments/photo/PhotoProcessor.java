@@ -1,5 +1,6 @@
 package com.ourmoments.photo;
 
+import com.ourmoments.place.PlaceService;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,16 +21,19 @@ public class PhotoProcessor {
     private final PhotoMetadataRepository metadataRepository;
     private final PhotoProcessingJobRepository jobs;
     private final PhotoStorage storage;
+    private final PlaceService places;
 
     public PhotoProcessor(
             PhotoRepository photos,
             PhotoMetadataRepository metadataRepository,
             PhotoProcessingJobRepository jobs,
-            PhotoStorage storage) {
+            PhotoStorage storage,
+            PlaceService places) {
         this.photos = photos;
         this.metadataRepository = metadataRepository;
         this.jobs = jobs;
         this.storage = storage;
+        this.places = places;
     }
 
     @Transactional
@@ -45,7 +49,7 @@ public class PhotoProcessor {
 
     @Transactional
     public boolean processNext() {
-        List<PhotoProcessingJob> pending = jobs.nextPending(Instant.now(), PageRequest.of(0, 1));
+        List<PhotoProcessingJob> pending = jobs.nextPending("DERIVATIVE", Instant.now(), PageRequest.of(0, 1));
         if (pending.isEmpty()) {
             return false;
         }
@@ -143,6 +147,7 @@ public class PhotoProcessor {
         metadata.setHeight(decoded.height());
         photo.setPreviewPath(preview);
         photo.setThumbnailPath(thumbnail);
+        places.syncPhoto(photo, metadata, false);
         photo.setStatus("READY");
     }
 

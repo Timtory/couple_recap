@@ -81,7 +81,7 @@ OpenAPI 문서는 구현 시 백엔드에서 생성한다. 이 표가 그 계약
   "relationshipStartedOn": "2026-01-01",
   "daysTogether": 340,
   "timezone": "Asia/Seoul",
-  "placeGroupRadiusMeters": null,
+  "placeGroupRadiusMeters": 100,
   "home": null,
   "members": [
     { "userId": "…", "nickname": "하늘", "displayName": "하늘" }
@@ -190,17 +190,18 @@ OpenAPI 문서는 구현 시 백엔드에서 생성한다. 이 표가 그 계약
 
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
-| GET | `/map/config` | 타일 템플릿, 속성 표시 문장. ADR-021 확정 후 |
+| GET | `/map/config` | 국내·해외 제공자, 공개 카카오 JS 키 또는 null, MapLibre 스타일 URL, 속성, 타일 안내, 한반도 범위. ADR-021 |
 | GET | `/places?from&to&year&quarter&month` | 마커. 사진마다 마커를 만들지 않는다 |
 | GET | `/places/{id}` | 방문 횟수, 첫 방문일, 최근 방문일, 주소 |
 | GET | `/places/{id}/photos` | 그 장소 사진 커서 |
-| PATCH | `/places/{id}` | 이름, 좌표, 주소 수정 |
+| PATCH | `/places/{id}` | 이름, 좌표, 주소, 행정구역 수정. 좌표를 고치면 출처는 MANUAL |
 | POST | `/places/merge` | `{ "sourceId", "targetId" }` |
-| GET | `/place-stats?from&to` | 장소 수, 지역 수, 최다, 최초, 최장 거리 |
+| POST | `/places/regroup` | 현재 반경으로 자동 장소를 다시 묶는다. 반경 저장만으로는 실행되지 않는다 |
+| GET | `/place-stats?from&to&year&quarter&month` | 장소 수, 방문 수, 지역 수, 최다 장소·지역, 최초 최대 5곳, 최장 거리 |
 
-`GET /places` 항목에는 대표 thumbnail ID, 좌표, 방문 횟수, 최근 방문일만 넣어 목록을 가볍게 한다. 클러스터링은 클라이언트가 한다. 서버가 화면 영역마다 클러스터 API를 제공하지 않는다.
+`GET /places` 항목에는 대표 thumbnail ID, 좌표, 방문 횟수, 최근 방문일만 넣어 목록을 가볍게 한다. 클러스터링은 클라이언트가 한다. 서버가 화면 영역마다 클러스터 API를 제공하지 않는다. 기간 필터는 그 기간에 방문이 있는 장소만 보여 준다. 전체 기간은 방문이 없어도 사진이나 추억이 남은 장소를 포함한다.
 
-통계의 지역 단위와 반경은 ADR-030이 확정되기 전에는 응답 필드를 비우거나 구현하지 않는다.
+통계의 지역 단위와 반경은 ADR-030이다. 기준 위치가 없으면 `farthest`는 null이다. 다른 커플의 장소 ID는 404다.
 
 ## 9. 리캡
 

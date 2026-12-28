@@ -1,0 +1,8 @@
+{
+  "name": "our-moments",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs"
+  },
+  "packageManager": "pnpm@10.34.6"
+}

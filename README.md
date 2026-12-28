@@ -2,7 +2,7 @@
 
 커플이 사진과 데이트 기록을 남기고, 월별 하이라이트·분기 리캡·연말결산으로 함께한 시간을 돌아보는 비공개 서비스의 설계 저장소다.
 
-현재 상태: **Phase 2 구현**. 로그인과 D-Day에 더해 사진 업로드, 추억, 달력, 월간 표지, 오늘의 카드가 있다. 지도, 푸시, 리캡은 아직 없다.
+현재 상태: **Phase 3 구현**. 로그인, D-Day, 사진, 추억에 더해 장소 배정, 방문, 지도, 장소 통계가 있다. 푸시와 리캡은 아직 없다. 역지오코딩 제공자 키는 연결하지 않았고, 키가 없으면 장소 이름은 비어 있다.
 
 가칭은 Our Moments다. 운영 목표는 Synology NAS DS224+에서 5년 이상, 가능하면 10년 이상 유지하는 것이다. 초기 사용자는 커플 2명이다.
 
@@ -34,13 +34,22 @@
 
 ## 초안이 권하는 형태
 
-한 대의 NAS 위에서 Next.js UI, Spring Boot 모듈러 모놀리스, PostgreSQL을 같은 출처(reverse proxy)로 제공한다. 사진 원본은 볼륨에 두고, 화면용 이미지는 GPS를 제거한 파생 파일로 만든다. 일정은 데이터베이스 잠금이 있는 Spring Scheduler가 담당한다. 인증은 세션 쿠키이고, D-Day는 사귄 당일을 1일로 센다. 지도 제공자와 외부 접속 방식은 아직 고르지 않았다.
+한 대의 NAS 위에서 Next.js UI, Spring Boot 모듈러 모놀리스, PostgreSQL을 같은 출처(reverse proxy)로 제공한다. 사진 원본은 볼륨에 두고, 화면용 이미지는 GPS를 제거한 파생 파일로 만든다. 일정은 데이터베이스 잠금이 있는 Spring Scheduler가 담당한다. 인증은 세션 쿠키이고, D-Day는 사귄 당일을 1일로 센다. 지도는 국내 카카오맵과 해외 MapLibre를 섞고, 역지오코딩 제공자와 외부 접속 방식은 아직 고르지 않았다.
 
 ## 로컬 실행
 
 개발 PC에 Docker가 없으면 백엔드는 `dev` 프로필에서 PostgreSQL을 직접 띄웁니다. Docker가 있으면 `docker compose -f docker-compose.dev.yml up -d` 뒤 `dev` 프로필 없이 실행할 수 있습니다.
 
 Gradle은 Java 17 이상으로 실행하고, 컴파일은 Java 21 툴체인을 받습니다. Windows 사용자 폴더에 한글이 있으면 Gradle 워커가 실패하므로 `GRADLE_USER_HOME`을 ASCII 경로로 둡니다. `dev` 프로필의 PostgreSQL 데이터는 `C:\epg`에 둡니다. 사용자 폴더 경로로는 initdb가 UTF-8 초기화에 실패합니다.
+
+프로젝트 루트에서 한 번에 켭니다. `.env`가 있으면 백엔드 환경 변수로 읽습니다.
+
+```text
+cd C:\Users\노승찬\Desktop\couple_recap
+pnpm dev
+```
+
+백엔드와 프론트를 따로 켤 때만 아래를 씁니다.
 
 ```text
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-17.0.2"
@@ -60,4 +69,4 @@ pnpm dev
 
 1. 로그인 아이디, 세션 쿠키, 초대 전용 가입, 본인 닉네임, 사귄 당일 1일, 평년 주년 2월 28일, 한 사람당 커플 하나는 확정되었다.
 2. 남은 질문은 [docs/DECISIONS.md](docs/DECISIONS.md)에 있다.
-3. Phase 2는 사진과 추억 기록이다.
+3. Phase 3 지도와 장소는 2026-12-29에 구현되었다. 다음 구현은 Phase 4 알림이며, 그 전에 Q1, Q14, Q15, Q16을 정한다.

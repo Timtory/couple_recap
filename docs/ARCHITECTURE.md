@@ -44,9 +44,9 @@ Capacitor를 나중에 붙이려면 인증과 라우팅이 브라우저에서도
 
 iOS 16.4 이상에서 홈 화면에 설치한 PWA는 Web Push를 받을 수 있다. 브라우저 탭만 켜 둔 Safari는 푸시가 되지 않는다. 이 제약은 FCM을 넣어도 PWA에서는 같는다. Capacitor 네이티브 앱에서 APNs가 필요해지면 그때 FCM 또는 APNs를 추가한다.
 
-**카카오맵은 기본 지도로 확정하지 않는다. 미결 ADR-021.**
+**지도는 국내 카카오맵, 해외와 키 없음은 MapLibre다. 확정 ADR-021.**
 
-국내 주소 품질은 좋지만 해외 여행 표시와 맞지 않고, 좌표가 카카오 서버로 나간다. 비교는 [MAP_DESIGN.md](MAP_DESIGN.md)에 있다.
+카카오 JavaScript 키가 있고 보이는 장소가 한반도 범위 안이면 카카오맵을 쓴다. 그렇지 않으면 MapLibre와 OpenFreeMap 타일을 쓴다. 역지오코딩 제공자는 아직 없고, 키 없이는 좌표를 외부로 보내지 않는다. 비교는 [MAP_DESIGN.md](MAP_DESIGN.md)에 있다.
 
 **EXIF와 이미지 변환을 나눈다. 제안 ADR-012.**
 

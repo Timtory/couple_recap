@@ -11,8 +11,8 @@ public interface PhotoProcessingJobRepository extends JpaRepository<PhotoProcess
 
     @Query("""
             select job from PhotoProcessingJob job
-            where job.status = 'PENDING' and job.availableAt <= :now
+            where job.status = 'PENDING' and job.jobType = :jobType and job.availableAt <= :now
             order by job.availableAt asc
             """)
-    java.util.List<PhotoProcessingJob> nextPending(Instant now, org.springframework.data.domain.Pageable pageable);
+    java.util.List<PhotoProcessingJob> nextPending(String jobType, Instant now, org.springframework.data.domain.Pageable pageable);
 }

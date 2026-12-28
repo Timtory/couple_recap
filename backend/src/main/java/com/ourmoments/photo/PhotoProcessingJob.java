@@ -38,9 +38,17 @@ public class PhotoProcessingJob {
     }
 
     public static PhotoProcessingJob derivative(UUID photoId, Instant availableAt) {
+        return pending(photoId, "DERIVATIVE", availableAt);
+    }
+
+    public static PhotoProcessingJob geocode(UUID photoId, Instant availableAt) {
+        return pending(photoId, "GEOCODE", availableAt);
+    }
+
+    private static PhotoProcessingJob pending(UUID photoId, String jobType, Instant availableAt) {
         PhotoProcessingJob job = new PhotoProcessingJob();
         job.photoId = photoId;
-        job.jobType = "DERIVATIVE";
+        job.jobType = jobType;
         job.status = "PENDING";
         job.attempts = 0;
         job.availableAt = availableAt;

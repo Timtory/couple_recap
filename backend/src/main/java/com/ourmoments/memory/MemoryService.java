@@ -6,6 +6,7 @@ import com.ourmoments.couple.Couple;
 import com.ourmoments.couple.CoupleService;
 import com.ourmoments.photo.Photo;
 import com.ourmoments.photo.PhotoService;
+import com.ourmoments.place.PlaceService;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ public class MemoryService {
     private final TagRepository tags;
     private final MemoryTagRepository memoryTags;
     private final PhotoService photos;
+    private final PlaceService places;
     private final CoupleService couples;
 
     public MemoryService(
@@ -37,6 +39,7 @@ public class MemoryService {
             TagRepository tags,
             MemoryTagRepository memoryTags,
             PhotoService photos,
+            PlaceService places,
             CoupleService couples) {
         this.memories = memories;
         this.links = links;
@@ -44,14 +47,12 @@ public class MemoryService {
         this.tags = tags;
         this.memoryTags = memoryTags;
         this.photos = photos;
+        this.places = places;
         this.couples = couples;
     }
 
     @Transactional
     public MemoryDetail create(CurrentUser current, WriteRequest request) {
-        if (request.placeIds() != null && !request.placeIds().isEmpty()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "PLACES_NOT_READY", "장소 연결은 아직 준비 중입니다.");
-        }
         Couple couple = couples.requireCouple(current);
         Memory memory = Memory.create(
                 UUID.randomUUID(),
@@ -63,6 +64,9 @@ public class MemoryService {
         memories.save(memory);
         replacePhotos(current, memory, request.photoIds(), request.coverPhotoId());
         replaceTags(couple.getId(), memory.getId(), request.tags());
+        if (request.placeIds() != null) {
+            places.replaceMemoryPlaces(couple.getId(), memory.getId(), request.placeIds());
+        }
         return detail(memory, current.require().getId());
     }
 
@@ -124,6 +128,11 @@ public class MemoryService {
         if (request.tags() != null) {
             replaceTags(memory.getCoupleId(), memory.getId(), request.tags());
         }
+        if (request.placeIds() != null) {
+            places.replaceMemoryPlaces(memory.getCoupleId(), memory.getId(), request.placeIds());
+        } else if (request.memoryDate() != null) {
+            places.refreshMemory(memory.getId());
+        }
         return detail(memory, current.require().getId());
     }
 
@@ -138,6 +147,7 @@ public class MemoryService {
         Memory memory = visible(current, id);
         memory.setDeletedAt(Instant.now());
         links.deleteByMemoryId(memory.getId());
+        places.detachMemory(memory.getId());
     }
 
     @Transactional
@@ -200,7 +210,7 @@ public class MemoryService {
                 .map(memory -> card(memory, userId))
                 .toList();
         List<TagItem> tagItems = tags.exact(couple.getId(), term).stream().map(tag -> new TagItem(tag.getId(), tag.getName())).toList();
-        return new SearchResult(memoryCards, photos.searchCaptions(current, term, bounded), tagItems);
+        return new SearchResult(memoryCards, photos.searchCaptions(current, term, bounded), tagItems, places.search(couple.getId(), term, bounded));
     }
 
     public long dateCount(UUID coupleId, LocalDate start, LocalDate end) {
@@ -302,7 +312,8 @@ public class MemoryService {
                 photoIds,
                 tagNames,
                 likes.countByMemoryId(memory.getId()),
-                likes.existsByMemoryIdAndUserId(memory.getId(), userId));
+                likes.existsByMemoryIdAndUserId(memory.getId(), userId),
+                places.memoryPlaces(memory.getId()));
     }
 
     private MemoryCard card(Memory memory, UUID userId) {
@@ -355,7 +366,8 @@ public class MemoryService {
             List<UUID> photoIds,
             List<String> tags,
             long likeCount,
-            boolean likedByMe) {
+            boolean likedByMe,
+            List<PlaceService.PlaceRef> places) {
     }
 
     public record MemoryPage(List<MemoryCard> items, String nextCursor) {
@@ -370,7 +382,11 @@ public class MemoryService {
     public record Calendar(List<Day> days) {
     }
 
-    public record SearchResult(List<MemoryCard> memories, List<com.ourmoments.photo.PhotoService.PhotoCard> photos, List<TagItem> tags) {
+    public record SearchResult(
+            List<MemoryCard> memories,
+            List<com.ourmoments.photo.PhotoService.PhotoCard> photos,
+            List<TagItem> tags,
+            List<PlaceService.PlaceRef> places) {
     }
 
     private record Cursor(LocalDate date, UUID id) {

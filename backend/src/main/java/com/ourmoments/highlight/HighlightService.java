@@ -8,6 +8,7 @@ import com.ourmoments.memory.MemoryService;
 import com.ourmoments.photo.Photo;
 import com.ourmoments.photo.PhotoRepository;
 import com.ourmoments.photo.PhotoService;
+import com.ourmoments.place.PlaceService;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +30,7 @@ public class HighlightService {
     private final PhotoService photoService;
     private final PhotoRepository photos;
     private final MemoryService memories;
+    private final PlaceService places;
     private final MonthlyHighlightRepository highlights;
     private final DailyMemoryPickRepository picks;
     private final TransactionTemplate fresh;
@@ -38,6 +40,7 @@ public class HighlightService {
             PhotoService photoService,
             PhotoRepository photos,
             MemoryService memories,
+            PlaceService places,
             MonthlyHighlightRepository highlights,
             DailyMemoryPickRepository picks,
             PlatformTransactionManager transactions) {
@@ -45,6 +48,7 @@ public class HighlightService {
         this.photoService = photoService;
         this.photos = photos;
         this.memories = memories;
+        this.places = places;
         this.highlights = highlights;
         this.picks = picks;
         this.fresh = new TransactionTemplate(transactions);
@@ -127,7 +131,8 @@ public class HighlightService {
         if (!pinned) {
             cover = autoCover(couple.getId(), start, end);
         }
-        return new MonthStats(year, month, photoCount, dateCount, 0, previousPhotoCount, previousDateCount, cover, pinned);
+        long placeCount = places.countPlaces(couple.getId(), start, end);
+        return new MonthStats(year, month, photoCount, dateCount, placeCount, previousPhotoCount, previousDateCount, cover, pinned);
     }
 
     private UUID autoCover(UUID coupleId, LocalDate start, LocalDate end) {

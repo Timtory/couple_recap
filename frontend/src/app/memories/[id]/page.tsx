@@ -56,6 +56,15 @@ export default function MemoryDetailPage({ params }: { params: Promise<{ id: str
         <h1 className="mt-1 text-2xl font-semibold">{memory.title}</h1>
         {memory.body ? <p className="mt-4 whitespace-pre-wrap leading-7">{memory.body}</p> : null}
         {memory.tags.length > 0 ? <p className="mt-3 text-sm text-[var(--muted)]">{memory.tags.join(" · ")}</p> : null}
+        {memory.places && memory.places.length > 0 ? (
+          <p className="mt-3 text-sm">
+            {memory.places.map((place) => (
+              <Link key={place.id} href={`/map/places/${place.id}`} className="mr-3 text-[var(--accent)]">
+                {place.name}
+              </Link>
+            ))}
+          </p>
+        ) : null}
         <p className="mt-4 text-sm">좋아요 {memory.likeCount}</p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <Button type="button" onClick={() => void like()}>

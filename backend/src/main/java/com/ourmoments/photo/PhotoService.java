@@ -4,6 +4,7 @@ import com.ourmoments.common.error.ApiException;
 import com.ourmoments.common.security.CurrentUser;
 import com.ourmoments.couple.Couple;
 import com.ourmoments.couple.CoupleService;
+import com.ourmoments.place.PlaceService;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -33,6 +34,7 @@ public class PhotoService {
     private final PhotoStorage storage;
     private final PhotoProcessor processor;
     private final CoupleService couples;
+    private final PlaceService places;
     private final Clock clock;
     private final JdbcTemplate jdbc;
 
@@ -44,6 +46,7 @@ public class PhotoService {
             PhotoStorage storage,
             PhotoProcessor processor,
             CoupleService couples,
+            PlaceService places,
             Clock clock,
             JdbcTemplate jdbc) {
         this.photos = photos;
@@ -53,6 +56,7 @@ public class PhotoService {
         this.storage = storage;
         this.processor = processor;
         this.couples = couples;
+        this.places = places;
         this.clock = clock;
         this.jdbc = jdbc;
     }
@@ -100,9 +104,12 @@ public class PhotoService {
             meta.setGpsSource("MANUAL");
         }
         try {
-            photos.save(photo);
+            Photo saved = photos.save(photo);
             metadata.save(meta);
             jobs.save(PhotoProcessingJob.derivative(photoId, Instant.now()));
+            if (latitude != null && longitude != null) {
+                places.syncPhoto(saved, meta, true);
+            }
         } catch (DataIntegrityViolationException exception) {
             storage.deleteQuietly(stored.relativePath());
             Photo raced = photos.findByCoupleIdAndContentHash(couple.getId(), stored.sha256()).orElseThrow();
@@ -177,6 +184,65 @@ public class PhotoService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public PhotoPage listByPlace(CurrentUser current, UUID placeId, String cursor, int limit) {
+        Couple couple = couples.requireCouple(current);
+        int bounded = Math.min(Math.max(limit, 1), 60);
+        Cursor parsed = Cursor.parse(cursor);
+        List<Photo> ranked = new ArrayList<>(photos.findByCoupleIdAndPlaceIdAndDeletedAtIsNull(couple.getId(), placeId));
+        ranked.sort((left, right) -> {
+            if (left.getTakenOn() == null && right.getTakenOn() == null) {
+                return right.getId().compareTo(left.getId());
+            }
+            if (left.getTakenOn() == null) {
+                return 1;
+            }
+            if (right.getTakenOn() == null) {
+                return -1;
+            }
+            int byDate = right.getTakenOn().compareTo(left.getTakenOn());
+            return byDate != 0 ? byDate : right.getId().compareTo(left.getId());
+        });
+        List<Photo> collected = new ArrayList<>();
+        for (Photo photo : ranked) {
+            if (!follows(photo, parsed)) {
+                continue;
+            }
+            collected.add(photo);
+            if (collected.size() > bounded) {
+                break;
+            }
+        }
+        boolean more = collected.size() > bounded;
+        if (more) {
+            collected = collected.subList(0, bounded);
+        }
+        String next = null;
+        if (more && !collected.isEmpty()) {
+            Photo last = collected.get(collected.size() - 1);
+            next = Cursor.format(last.getTakenOn(), last.getId());
+        }
+        UUID userId = current.require().getId();
+        return new PhotoPage(collected.stream().map(photo -> card(photo, userId)).toList(), next);
+    }
+
+    private static boolean follows(Photo photo, Cursor cursor) {
+        if (!cursor.undated() && cursor.date().getYear() == 9999 && MAX_ID.equals(cursor.id())) {
+            return true;
+        }
+        if (photo.getTakenOn() == null) {
+            return cursor.undated() && photo.getId().compareTo(cursor.id()) < 0;
+        }
+        if (cursor.undated()) {
+            return false;
+        }
+        int byDate = photo.getTakenOn().compareTo(cursor.date());
+        if (byDate < 0) {
+            return true;
+        }
+        return byDate == 0 && photo.getId().compareTo(cursor.id()) < 0;
+    }
+
     @Transactional
     public PhotoDetail update(
             CurrentUser current,
@@ -206,10 +272,14 @@ public class PhotoService {
             meta.setGpsLatitude(null);
             meta.setGpsLongitude(null);
             meta.setGpsSource("MANUAL");
+            places.syncPhoto(photo, meta, true);
         } else if (latitude != null && longitude != null) {
             meta.setGpsLatitude(latitude);
             meta.setGpsLongitude(longitude);
             meta.setGpsSource("MANUAL");
+            places.syncPhoto(photo, meta, true);
+        } else if (Boolean.TRUE.equals(clearTakenOn) || takenOn != null) {
+            places.syncPhoto(photo, meta, false);
         }
         return detail(photo, current.require().getId());
     }
@@ -223,6 +293,7 @@ public class PhotoService {
         jdbc.update(
                 "update monthly_highlights set cover_photo_id = null, cover_selected_by_user = false where cover_photo_id = ?",
                 photo.getId());
+        places.refreshPlace(photo.getPlaceId());
     }
 
     @Transactional
@@ -238,6 +309,7 @@ public class PhotoService {
         }
         photo.setDeletedAt(null);
         photo.setDeletedBy(null);
+        places.refreshPlace(photo.getPlaceId());
     }
 
     @Transactional
@@ -335,6 +407,7 @@ public class PhotoService {
                 meta.getGpsLatitude(),
                 meta.getGpsLongitude(),
                 meta.getGpsSource(),
+                photo.getPlaceId(),
                 meta.getCameraMake(),
                 meta.getCameraModel(),
                 meta.getWidth(),
@@ -416,6 +489,7 @@ public class PhotoService {
             BigDecimal latitude,
             BigDecimal longitude,
             String gpsSource,
+            UUID placeId,
             String cameraMake,
             String cameraModel,
             Integer width,

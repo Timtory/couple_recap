@@ -106,4 +106,10 @@ public interface PhotoRepository extends JpaRepository<Photo, UUID> {
             order by p.createdAt desc
             """)
     List<Photo> recent(UUID coupleId, Pageable pageable);
+
+    List<Photo> findByCoupleIdAndDeletedAtIsNull(UUID coupleId);
+
+    List<Photo> findByCoupleIdAndPlaceIdAndDeletedAtIsNull(UUID coupleId, UUID placeId);
+
+    List<Photo> findByPlaceIdAndDeletedAtIsNull(UUID placeId);
 }

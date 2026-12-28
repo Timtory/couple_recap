@@ -10,7 +10,9 @@ import type { PhotoCard } from "@/lib/types";
 export default function NewMemoryPage() {
   const router = useRouter();
   const [photos, setPhotos] = useState<PhotoCard[]>([]);
+  const [places, setPlaces] = useState<{ id: string; name: string }[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
+  const [placeIds, setPlaceIds] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -18,6 +20,7 @@ export default function NewMemoryPage() {
     void api<{ items: PhotoCard[] }>("/api/v1/photos?limit=60")
       .then((page) => setPhotos(page.items))
       .catch(() => router.push("/login"));
+    void api<{ id: string; name: string }[]>("/api/v1/places").then(setPlaces).catch(() => setPlaces([]));
   }, [router]);
 
   async function onSubmit(formData: FormData) {
@@ -35,6 +38,7 @@ export default function NewMemoryPage() {
           memoryDate: formData.get("memoryDate"),
           body: formData.get("body"),
           photoIds: selected,
+          placeIds,
           tags,
         }),
       });
@@ -61,6 +65,22 @@ export default function NewMemoryPage() {
             <textarea name="body" rows={5} className="w-full rounded-[14px] border border-[var(--line)] bg-transparent px-3.5 py-3" />
           </label>
           <TextField label="태그 (쉼표로 구분)" name="tags" />
+          <fieldset className="space-y-2">
+            <legend className="text-sm">장소</legend>
+            {places.length === 0 ? <p className="text-sm text-[var(--muted)]">사진에 위치를 넣으면 이곳에 장소가 나타납니다.</p> : null}
+            {places.map((place) => (
+              <label key={place.id} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={placeIds.includes(place.id)}
+                  onChange={() =>
+                    setPlaceIds((current) => (current.includes(place.id) ? current.filter((id) => id !== place.id) : [...current, place.id]))
+                  }
+                />
+                {place.name}
+              </label>
+            ))}
+          </fieldset>
           <fieldset className="space-y-2">
             <legend className="text-sm">사진</legend>
             <div className="grid grid-cols-4 gap-2">
