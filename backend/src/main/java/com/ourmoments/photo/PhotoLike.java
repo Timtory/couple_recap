@@ -30,6 +30,10 @@ public class PhotoLike {
         this.createdAt = Instant.now();
     }
 
+    public UUID getPhotoId() {
+        return photoId;
+    }
+
     public static class LikeId implements Serializable {
         private UUID photoId;
         private UUID userId;

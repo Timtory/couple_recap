@@ -1,7 +1,7 @@
 # 데이터베이스 설계
 
 상태: 초안  
-최종 수정: 2026-12-06
+최종 수정: 2026-12-29
 
 ERD는 요구사항을 반영한 초안이다. 미결 정책은 컬럼을 억지로 확정하지 않고 nullable이나 제약 보류로 남겨 두었다. 구현 마이그레이션은 해당 ADR이 확정된 뒤에 작성한다.
 
@@ -160,9 +160,11 @@ erDiagram
 | home_latitude | numeric(10,7) null | 가장 먼 장소의 기준 |
 | home_longitude | numeric(10,7) null | |
 | home_label | varchar(80) null | |
-| yearly_recap_month | smallint | 제안 기본 1. ADR-031 |
-| yearly_recap_day | smallint | 제안 기본 1 |
-| yearly_recap_next_year | boolean | true면 다음 해의 그 날짜에 공개 |
+| yearly_recap_month | smallint | 기본 12. ADR-031 |
+| yearly_recap_day | smallint | 기본 25 |
+| yearly_recap_next_year | boolean | true면 다음 해의 그 날짜에 공개. 기본 false |
+| recap_audio_path | text null | 커플이 등록한 배경음 상대 경로. null이면 기본 자체 연주곡 |
+| recap_audio_mime | varchar(64) null | `audio/mpeg` 또는 `audio/mp4` |
 
 분기 공개일을 커플마다 바꾸려면 나중에 컬럼을 더한다. 1차 기본값은 코드의 확정 규칙(다음 분기 첫날)이고, 설정 UI는 Phase 5에서 연다.
 
@@ -472,7 +474,7 @@ id, category, body, enabled. category는 `WEEKEND`, `ANNIVERSARY_WEEK`, `ANNIVER
 | 사진 수 | `status = READY`, 삭제 아님, `taken_on`이 기간 안 |
 | 데이트 일수 | 삭제되지 않은 추억의 `memory_date` distinct 수 |
 | 방문 장소 수 | 기간 안 `visits`의 distinct `place_id` |
-| 지역 수 | 미결. 제안은 country + admin1 + admin2 |
+| 지역 수 | ADR-030. 한국은 국가+시·도+시·군·구, 해외는 국가+admin1 |
 | 새 장소 | 그 장소의 가장 이른 `visit_date`가 기간 안 |
 | 가장 자주 간 장소 | 기간 안 방문 행 수. 동률이면 최근 방문일 |
 | 가장 먼 장소 | 기준 위치와의 대권 거리 최대. 기준 없으면 계산하지 않음 |
@@ -487,7 +489,7 @@ id, category, body, enabled. category는 `WEEKEND`, `ANNIVERSARY_WEEK`, `ANNIVER
 ## 6. 삭제와 참조
 
 - 사진 soft delete: 앨범, 지도 마커, 하이라이트 캐시에서 제외. 표지로 쓰인 경우 표지를 비우고 자동 규칙으로 다시 고른다. 사용자가 고정한 표지면 비운 뒤 다시 고르게 한다.
-- 리캡 스냅샷의 사진 ID는 렌더 시 삭제 여부를 확인한다. 숫자를 내릴지는 ADR-028.
+- 리캡 스냅샷의 사진 ID는 렌더 시 삭제 여부를 확인한다. 집계 숫자는 유지한다. ADR-028.
 - 하드 삭제: 파일 삭제 후 경로를 비우고, 스냅샷의 해당 사진 ID를 제거한다. 집계 숫자 정책이 정해지기 전에는 하드 삭제를 구현하지 않는다.
 - 회원 탈퇴는 ADR-033 전에 구현하지 않는다. 스키마는 사진을 커플 소유로 보게 되어 있다.
 

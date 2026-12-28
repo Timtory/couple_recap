@@ -41,6 +41,21 @@ public class Couple {
     @Column(length = 80)
     private String homeLabel;
 
+    @Column(name = "yearly_recap_month", nullable = false)
+    private short yearlyRecapMonth;
+
+    @Column(name = "yearly_recap_day", nullable = false)
+    private short yearlyRecapDay;
+
+    @Column(name = "yearly_recap_next_year", nullable = false)
+    private boolean yearlyRecapNextYear;
+
+    @Column(name = "recap_audio_path")
+    private String recapAudioPath;
+
+    @Column(name = "recap_audio_mime", length = 64)
+    private String recapAudioMime;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -56,6 +71,9 @@ public class Couple {
         couple.relationshipStartedOn = relationshipStartedOn;
         couple.timezone = "Asia/Seoul";
         couple.placeGroupRadiusM = 100;
+        couple.yearlyRecapMonth = 12;
+        couple.yearlyRecapDay = 25;
+        couple.yearlyRecapNextYear = false;
         return couple;
     }
 
@@ -136,5 +154,45 @@ public class Couple {
 
     public void setHomeLabel(String homeLabel) {
         this.homeLabel = homeLabel;
+    }
+
+    public short getYearlyRecapMonth() {
+        return yearlyRecapMonth;
+    }
+
+    public void setYearlyRecapMonth(short yearlyRecapMonth) {
+        this.yearlyRecapMonth = yearlyRecapMonth;
+    }
+
+    public short getYearlyRecapDay() {
+        return yearlyRecapDay;
+    }
+
+    public void setYearlyRecapDay(short yearlyRecapDay) {
+        this.yearlyRecapDay = yearlyRecapDay;
+    }
+
+    public boolean isYearlyRecapNextYear() {
+        return yearlyRecapNextYear;
+    }
+
+    public void setYearlyRecapNextYear(boolean yearlyRecapNextYear) {
+        this.yearlyRecapNextYear = yearlyRecapNextYear;
+    }
+
+    public String getRecapAudioPath() {
+        return recapAudioPath;
+    }
+
+    public void setRecapAudioPath(String recapAudioPath) {
+        this.recapAudioPath = recapAudioPath;
+    }
+
+    public String getRecapAudioMime() {
+        return recapAudioMime;
+    }
+
+    public void setRecapAudioMime(String recapAudioMime) {
+        this.recapAudioMime = recapAudioMime;
     }
 }

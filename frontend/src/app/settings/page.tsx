@@ -5,6 +5,7 @@ const links = [
   ["/settings/profile", "프로필"],
   ["/settings/couple", "커플 정보"],
   ["/settings/places", "장소와 지도"],
+  ["/settings/recaps", "리캡"],
   ["/settings/anniversaries", "기념일"],
   ["/settings/notifications", "알림"],
   ["/settings/install", "앱 설치"],

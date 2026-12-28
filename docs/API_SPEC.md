@@ -1,7 +1,7 @@
 # REST API 명세
 
 상태: 초안  
-최종 수정: 2026-12-06
+최종 수정: 2026-12-29
 
 기준 경로는 `/api/v1`이다. 버전 접두사는 10년 동안 응답을 바꿀 때 이전 클라이언트를 남기기 위한 제안이다. ADR-018대로 브라우저는 같은 호스트의 `/api`로 호출한다.
 
@@ -210,9 +210,13 @@ OpenAPI 문서는 구현 시 백엔드에서 생성한다. 이 표가 그 계약
 | GET | `/recaps` | 연도별 보관함. 공개일 전 항목은 잠금 메타데이터만 |
 | GET | `/recaps/next` | 다음 공개일, 현재 분기 진행 수치 |
 | GET | `/recaps/{id}` | 공개일이 지났고 `READY`일 때만 스냅샷 |
-| POST | `/recaps/{id}/regenerate` | 새 버전 생성 요청. 버전 정책은 ADR-031 |
-| GET | `/recap-policy` | 연말 공개월일 |
+| POST | `/recaps/{id}/regenerate` | 새 버전 생성 요청. 이전 버전은 남긴다. ADR-031 |
+| GET | `/recaps/{id}/versions` | 같은 기간의 이전 버전 목록 |
+| GET | `/recap-policy` | 연말 공개월일. 기본 12월 25일 |
 | PUT | `/recap-policy` | 변경. 이미 생성된 스냅샷의 내용은 바꾸지 않는다 |
+| GET | `/recap-audio` | 커플이 등록한 배경음. 없으면 기본 자체 연주곡 |
+| POST | `/recap-audio` | MP3 또는 AAC. `licenseConfirmed=true` 필요 |
+| DELETE | `/recap-audio` | 배경음 삭제 |
 
 잠긴 리캡의 `GET`은 스냅샷 없이 `423`과 코드 `RECAP_LOCKED`, `publishOn`만 준다. 존재하지 않으면 404다.
 

@@ -65,3 +65,4 @@ app:
   photo-worker-enabled: ${PHOTO_WORKER_ENABLED:true}
   kakao-map-app-key: ${KAKAO_MAP_APP_KEY:}
   maplibre-style-url: ${MAPLIBRE_STYLE_URL:https://tiles.openfreemap.org/styles/liberty}
+  recap-scheduler-enabled: ${RECAP_SCHEDULER_ENABLED:true}

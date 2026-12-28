@@ -52,7 +52,7 @@ class Phase1FlowTest {
     void clean() {
         jdbc.execute("""
                 TRUNCATE TABLE
-                    daily_memory_picks, monthly_highlights, memory_tags, memory_likes, photo_likes,
+                    recaps, daily_memory_picks, monthly_highlights, memory_tags, memory_likes, photo_likes,
                     memory_photos, memory_places, tags, memories, visits, photo_processing_jobs, photo_metadata, photos,
                     places, geocode_cache,
                     spring_session_attributes, spring_session, anniversaries, couple_invitations,
